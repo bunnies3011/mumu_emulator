@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Secrets & private keys (never commit Play Integrity keybox)
+keybox.xml
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Downloaded host tools & installers (re-fetched via `.\run.cmd download`)
+tools/platform-tools/
+tools/installers/
+tools/*.zip
+tools/*.exe
+tools/*.msi
+
+# Downloaded Magisk/KernelSU/Zygisk/Frida modules & lockfile (re-fetched via `.\run.cmd download`)
+modules/L1_susfs/
+modules/L2_zygisk/
+modules/L3_hma_lsposed/
+modules/L4_deep_stealth/
+modules/L5_play_integrity/
+modules/T4_frida/
+modules/checksums.json
+
+# Private/custom modules & generated builds (rebuild via `scripts/build_aurora_stealth_module.py`)
+modules/custom/*
+!modules/custom/README.txt
+
+# Target & checker APKs (keep instructions only)
+apks/*
+!apks/README.txt
+
+# Generated QA run evidence & reports
+evidence/
+reports/
+
+# Partial downloads, logs & temp files
+*.part
+*.tmp
+*.log
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

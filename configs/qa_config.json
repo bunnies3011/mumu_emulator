@@ -1,0 +1,121 @@
+{
+  "target_app": {
+    "package_name": "com.reveny.nativecheck",
+    "main_activity": ".ui.activity.MainActivity",
+    "apk_path": "apks/checkers/native-root-detector-v7.7.0.apk",
+    "reinstall_before_test": false,
+    "clear_data_before_test": true,
+    "observe_seconds": 12,
+    "detector_log_tags": [
+      "EmulatorDetector",
+      "AntiEmulator",
+      "SecurityCheck",
+      "RootCheck",
+      "IntegrityCheck",
+      "FridaCheck",
+      "NativeDetector",
+      "Reveny"
+    ],
+    "detector_log_regex": "(EmulatorDetector|AntiEmulator|SecurityCheck|RootCheck|IntegrityCheck|FridaCheck|NativeDetector|Reveny|emulator\\s+detected|isEmulator|Detected|Frida|reason=)",
+    "crash_log_regex": "(FATAL EXCEPTION|Fatal signal|dlopen failed|EM_AARCH64|SIGSEGV|SIGABRT)"
+  },
+  "consistency_target": {
+    "proxy_country": "SG",
+    "expected_timezone": "Asia/Singapore",
+    "expected_locale": "en-SG",
+    "expected_language": "en",
+    "expected_country": "SG",
+    "proxy_host": "",
+    "proxy_port": 0,
+    "hostname_prefix": "android-"
+  },
+  "mumu_instances": {
+    "dirty_baseline": {
+      "vm_index": 0,
+      "name": "QA_Dirty_Baseline",
+      "adb_serial": "127.0.0.1:16384",
+      "role": "Unrooted stock MuMu baseline (True Positive verification)"
+    },
+    "stealth_clean": {
+      "vm_index": 1,
+      "name": "QA_Stealth_Clean",
+      "adb_serial": "127.0.0.1:16416",
+      "role": "Hardened MuMu stack (False Positive & evasion verification)"
+    },
+    "real_device": {
+      "vm_index": null,
+      "name": "Real_Device_Reference",
+      "adb_serial": "",
+      "role": "Physical Android phone reference baseline"
+    }
+  },
+  "scenarios": {
+    "T1": {
+      "name": "T1_Dirty_Baseline",
+      "instance_key": "dirty_baseline",
+      "expected_detection": true,
+      "attach_frida": false,
+      "description": "MuMu goc chua root/spoof - xac nhan app BAT DUNG emulator (True Positive)."
+    },
+    "T2a": {
+      "name": "T2a_Root_SUSFS_Only",
+      "instance_key": "stealth_clean",
+      "expected_detection": true,
+      "attach_frida": false,
+      "description": "Ablation tang 1: chi co KernelSU Next + SUSFS (chua spoof hardware/props)."
+    },
+    "T2b": {
+      "name": "T2b_Stealth_Props_Paths",
+      "instance_key": "stealth_clean",
+      "expected_detection": false,
+      "attach_frida": false,
+      "description": "Ablation tang 2: da an path/props/HMA/hardware aurora (chua spoof uname global)."
+    },
+    "T2": {
+      "name": "T2_Stealth_Clean_Full",
+      "instance_key": "stealth_clean",
+      "expected_detection": false,
+      "attach_frida": false,
+      "description": "MuMu sach full stack (SUSFS + ZygiskNext + HMA-OSS + Deep Stealth + Consistency + tuy chon Integrity)."
+    },
+    "T3": {
+      "name": "T3_Real_Device",
+      "instance_key": "real_device",
+      "expected_detection": false,
+      "attach_frida": false,
+      "description": "Dien thoai that - baseline tham chieu."
+    },
+    "T4": {
+      "name": "T4_Stealth_Plus_Frida",
+      "instance_key": "stealth_clean",
+      "expected_detection": true,
+      "attach_frida": true,
+      "description": "MuMu sach + Frida server x86_64 chay nen - kiem thu anti-instrumentation."
+    }
+  },
+  "susfs_config": {
+    "spoof_uname_enabled": false,
+    "uname_sysname": "Linux",
+    "uname_nodename": "localhost",
+    "uname_release": "default",
+    "uname_version": "default",
+    "uname_machine": "aarch64",
+    "extra_sus_paths": [
+      "/dev/qemu_pipe",
+      "/dev/goldfish_pipe",
+      "/dev/nemuuser",
+      "/system/xbin/dusk",
+      "/system/lib/libc_malloc_debug_qemu.so",
+      "/system/lib64/libc_malloc_debug_qemu.so",
+      "/sys/class/dmi/id"
+    ]
+  },
+  "tricky_store": {
+    "keybox_local_path": "modules/custom/keybox.xml",
+    "target_packages": [
+      "com.google.android.gms",
+      "com.android.vending"
+    ],
+    "enable_pif_spoof_provider": true
+  }
+}

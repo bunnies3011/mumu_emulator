@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "target_emulator": {
+    "name": "MuMu Player (Android 15)",
+    "recommended_version": "6.8.x",
+    "official_download_page": "https://www.mumuplayer.com",
+    "arch": "x86_64",
+    "default_root_binaries": [
+      "/system/xbin/dusk",
+      "/data/adb/ksu/bin/ksud",
+      "/system/bin/ksud",
+      "ksud",
+      "su"
+    ]
+  },
+  "host_tools": {
+    "platform_tools": {
+      "name": "Android Platform Tools (adb)",
+      "url": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+      "extract_to": "tools",
+      "binary_relpath": "tools/platform-tools/adb.exe"
+    }
+  },
+  "modules": [
+    {
+      "id": "susfs_lkm_x64",
+      "name": "SUSFS LKM (x86_64)",
+      "layer": "L1_susfs",
+      "required": true,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "ymuuuu/susfs4ksu-lkm-x64",
+      "asset_regex": ".*\\.zip$",
+      "filename_hint": "susfs_lkm_x64.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Nap SUSFS LKM ben canh KernelSU Next tren MuMu x86_64, khong can build kernel."
+    },
+    {
+      "id": "zygisk_next",
+      "name": "Zygisk Next",
+      "layer": "L2_zygisk",
+      "required": true,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "Dr-TSNG/ZygiskNext",
+      "asset_regex": "Zygisk.*\\.zip$",
+      "filename_hint": "ZygiskNext.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Lop inject userspace cho LSPosed, HMA, PIF, Tricky Store. Cai truoc cac module Zygisk."
+    },
+    {
+      "id": "shamiko",
+      "name": "Shamiko (Optional / Ablation Only)",
+      "layer": "L2_zygisk",
+      "required": false,
+      "enabled_by_default": false,
+      "source_type": "github_release",
+      "repo": "LSPosed/LSPosed.github.io",
+      "asset_regex": "Shamiko.*\\.zip$",
+      "filename_hint": "Shamiko.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "conflicts_with": [
+        "susfs_lkm_x64"
+      ],
+      "notes": "CANH BAO: Thuong du thua hoac xung dot umount/denylist khi da co KernelSU Next + SUSFS. Chi bat thu cong neu muon so sanh ablation; cai qua dusk neu Manager bao KernelSU version abnormal."
+    },
+    {
+      "id": "lsposed_irena",
+      "name": "LSPosed-Irena (MuMu Android 15)",
+      "layer": "L3_hma_lsposed",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "re-zero001/LSPosed-Irena",
+      "asset_regex": ".*release.*\\.zip$",
+      "filename_hint": "LSPosed-Irena.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Fork LSPosed tuong thich inject system_server tren Android 15 (khac phuc loi HMA system service not running)."
+    },
+    {
+      "id": "hma_oss",
+      "name": "Hide My Applist OSS (HMA-OSS)",
+      "layer": "L3_hma_lsposed",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "frknkrc44/HMA-OSS",
+      "asset_regex": ".*ZYGISK.*release.*\\.zip$|.*release.*\\.zip$",
+      "filename_hint": "HMA-OSS.zip",
+      "install_method": "auto_apk_or_ksu",
+      "reboot_after": true,
+      "notes": "An danh sach app root/module khoi PackageManager (ban Zygisk release, khong can phu thuoc LSPosed hoac co the chay song song)."
+    },
+    {
+      "id": "no_emulator",
+      "name": "NoEmulator (SUSFS Emulator Rules)",
+      "layer": "L4_deep_stealth",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "ymuuuu/NoEmulator",
+      "asset_regex": ".*\\.zip$",
+      "filename_hint": "NoEmulator.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Su dung SUSFS de an artifacts emulator (props, paths, hardware indicators) tren x86_64."
+    },
+    {
+      "id": "adb_hide_susfs",
+      "name": "ADB Hide SUSFS",
+      "layer": "L4_deep_stealth",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "ymuuuu/adb-hide-susfs",
+      "asset_regex": ".*\\.zip$",
+      "filename_hint": "adb-hide-susfs.zip",
+      "install_method": "ksu_module",
+      "reboot_after": false,
+      "notes": "An trang thai ADB runtime va socket traces bang SUSFS."
+    },
+    {
+      "id": "zn_audit_patch",
+      "name": "ZN-Audit-Patch",
+      "layer": "L4_deep_stealth",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "aviraxp/ZN-AuditPatch",
+      "asset_regex": ".*\\.zip$",
+      "filename_hint": "ZN-AuditPatch.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Va logd de xoa/sanitise SELinux audit logs (AVC) chua ngu canh Zygisk/root."
+    },
+    {
+      "id": "custom_mumu_stealth_bundle",
+      "name": "Custom MuMu Android 15 Stealth Modules (Drop-in)",
+      "layer": "L4_deep_stealth",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "custom_dropin",
+      "dropin_globs": [
+        "modules/custom/mumu_aurora_stealth*.zip",
+        "modules/custom/pathmask*.zip",
+        "modules/custom/fix_aurora_hardware*.zip",
+        "modules/custom/random_hostname*.zip",
+        "modules/custom/mumu_stealth_deep*.zip",
+        "modules/custom/mumu_kmod_load*.zip"
+      ],
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Tu dong nap cac module custom (neu ban co file tu mumu-android15-modules) dat trong thu muc modules/custom/."
+    },
+    {
+      "id": "tricky_store",
+      "name": "Tricky Store (Original - 5ec1cff)",
+      "layer": "L5_play_integrity",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "5ec1cff/TrickyStore",
+      "asset_regex": "Tricky.*Store.*\\.zip$|.*\\.zip$",
+      "filename_hint": "TrickyStore.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "BAT BUOC dung ban goc 5ec1cff (KHONG dung TrickyStoreOSS) de spoof locked bootloader tren emulator."
+    },
+    {
+      "id": "play_integrity_fork",
+      "name": "PlayIntegrityFork (osm0sis)",
+      "layer": "L5_play_integrity",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "osm0sis/PlayIntegrityFork",
+      "asset_regex": "PlayIntegrityFork.*\\.zip$|.*\\.zip$",
+      "filename_hint": "PlayIntegrityFork.zip",
+      "install_method": "ksu_module",
+      "reboot_after": true,
+      "notes": "Dung song song voi Tricky Store. Bat spoofProvider trong cau hinh neu ket hop Tricky Store."
+    },
+    {
+      "id": "frida_server_x86_64",
+      "name": "Frida Server (android-x86_64) for T4",
+      "layer": "T4_frida",
+      "required": false,
+      "enabled_by_default": true,
+      "source_type": "github_release",
+      "repo": "frida/frida",
+      "asset_regex": "frida-server-.*-android-x86_64\\.xz$",
+      "filename_hint": "frida-server-android-x86_64.xz",
+      "install_method": "frida_binary",
+      "reboot_after": false,
+      "notes": "Chi dung rieng cho kich ban T4 (kiem thu kha nang phat hien instrumentation/anti-Frida)."
+    }
+  ],
+  "blocked_or_dangerous_modules": [
+    {
+      "pattern": "ZygiskAssistant",
+      "reason": "Va libnativebridge.so lam hong Houdini ARM translation tren MuMu (crash dlopen failed: EM_AARCH64)."
+    },
+    {
+      "pattern": "TrickyStoreOSS",
+      "reason": "Khong spoof duoc locked bootloader tren emulator, khien Play Integrity fail."
+    }
+  ]
+}
